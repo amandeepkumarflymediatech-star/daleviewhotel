@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import {
   Barlow,
   Barlow_Condensed,
@@ -14,9 +15,11 @@ import {
   GlobalFooterScripts,
   GlobalHeaderScripts,
 } from '@/components/GlobalScripts';
+import { JsonLd } from '@/components/JsonLd';
 import { getGlobalScripts } from '@/lib/settings';
 import { getSiteBranding } from '@/lib/site-config';
 import { listPublishedCustomPages } from '@/lib/custom-pages';
+import { getHeadJsonLdForPath } from '@/lib/seo-db';
 
 const gildaDisplay = Gilda_Display({
   weight: '400',
@@ -80,10 +83,19 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [scripts, branding, customPages] = await Promise.all([
+  let pathname = '/';
+  try {
+    const h = await headers();
+    pathname = h.get('x-pathname') || '/';
+  } catch {
+    pathname = '/';
+  }
+
+  const [scripts, branding, customPages, headJsonLd] = await Promise.all([
     getGlobalScripts(),
     getSiteBranding(),
     listPublishedCustomPages(),
+    getHeadJsonLdForPath(pathname),
   ]);
 
   const customNavPages = customPages
@@ -96,6 +108,7 @@ export default async function RootLayout({
       className={`scroll-smooth ${gildaDisplay.variable} ${plusJakartaSans.variable} ${barlow.variable} ${barlowCondensed.variable}`}
     >
       <head>
+        {headJsonLd.length > 0 && <JsonLd data={headJsonLd} />}
         <GlobalHeaderScripts html={scripts.headerScripts} />
       </head>
       <body className="bg-[#faf8f5] text-[#222222] font-sans antialiased selection:bg-gold-500 selection:text-white w-full max-w-full overflow-x-hidden relative m-0 p-0">

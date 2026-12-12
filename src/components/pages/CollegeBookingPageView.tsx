@@ -3,8 +3,10 @@
 import React from 'react';
 import { useSite } from '@/components/SiteContext';
 import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { DynamicFaqSection } from '@/components/DynamicFaqSection';
+import type { FaqItem } from '@/lib/faqs';
 
-export function CollegeBookingPageView() {
+export function CollegeBookingPageView({ faqs = [] }: { faqs?: FaqItem[] }) {
   const {
     openBookingModal,
     openVideoModal,
@@ -354,42 +356,13 @@ export function CollegeBookingPageView() {
 </section>
 
 
-<section className="py-20 bg-[#f8f6f0] border-t border-stone-200">
-    <div className="max-w-4xl mx-auto px-6">
-        <div className="text-center mb-12">
-            <span className="text-gold-600 font-sans text-xs uppercase tracking-[0.25em] font-bold">Frequently Asked Questions</span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-stone-900 font-normal mt-2">College Tours at Dale View</h2>
-            <div className="w-16 h-0.5 bg-gold-500 mx-auto mt-4"></div>
-        </div>
-
-        <div className="space-y-4">
-            <div className="border border-stone-200/90 rounded-2xl p-6 bg-white shadow-sm">
-                <h3 className="font-serif text-lg text-stone-900 mb-2 font-normal">Are female and male students given segregated wings or floors?</h3>
-                <p className="text-stone-600 text-sm leading-relaxed">
-                    Yes, we organize room allocations so that female and male student rooms are on separate floors or dedicated wings, with faculty suites positioned centrally for supervision.
-                </p>
-            </div>
-            <div className="border border-stone-200/90 rounded-2xl p-6 bg-white shadow-sm">
-                <h3 className="font-serif text-lg text-stone-900 mb-2 font-normal">Is the property safe for college students?</h3>
-                <p className="text-stone-600 text-sm leading-relaxed">
-                    Hotel Dale View is protected with 24/7 CCTV surveillance across all corridors, entry gates, and public areas, supported by round-the-clock security personnel and a front desk team on active duty.
-                </p>
-            </div>
-            <div className="border border-stone-200/90 rounded-2xl p-6 bg-white shadow-sm">
-                <h3 className="font-serif text-lg text-stone-900 mb-2 font-normal">Can our tour buses reach and park comfortably at the hotel?</h3>
-                <p className="text-stone-600 text-sm leading-relaxed">
-                    Yes, Hotel Dale View is located along Kanyal Road above Simsa Village, accessible by full-sized luxury tourist buses and coaches, with dedicated parking and driver facilities on premises.
-                </p>
-            </div>
-            <div className="border border-stone-200/90 rounded-2xl p-6 bg-white shadow-sm">
-                <h3 className="font-serif text-lg text-stone-900 mb-2 font-normal">Are DJ night and bonfire included in student packages?</h3>
-                <p className="text-stone-600 text-sm leading-relaxed">
-                    Yes, complimentary or subsidized DJ music nights and outdoor evening bonfires are included for large college groups booking the MAP or AP meal plans.
-                </p>
-            </div>
-        </div>
-    </div>
-</section>
+<DynamicFaqSection
+  faqs={faqs}
+  variant="cards"
+  eyebrow="Frequently Asked Questions"
+  heading="College Tours at Dale View"
+  sectionClassName="py-20 bg-[#f8f6f0] border-t border-stone-200"
+/>
     </>
   );
 }

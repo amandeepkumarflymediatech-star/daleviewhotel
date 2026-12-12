@@ -3,8 +3,10 @@
 import React from 'react';
 import { useSite } from '@/components/SiteContext';
 import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { DynamicFaqSection } from '@/components/DynamicFaqSection';
+import type { FaqItem } from '@/lib/faqs';
 
-export function CorporateBookingPageView() {
+export function CorporateBookingPageView({ faqs = [] }: { faqs?: FaqItem[] }) {
   const {
     openBookingModal,
     openVideoModal,
@@ -388,71 +390,16 @@ export function CorporateBookingPageView() {
 </section>
 
 
-<section className="py-20 bg-[#f8f6f0] border-t border-stone-200/80">
-    <div className="max-w-4xl mx-auto px-6">
-        
-        <div className="text-center mb-14" data-aos="fade-up">
-            <span className="text-[#8f6838] font-sans text-xs uppercase tracking-[0.25em] font-bold flex items-center justify-center gap-2 mb-2">
-                Corporate Clarity </span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-stone-900 font-normal uppercase">
-                Corporate Booking FAQs
-            </h2>
-            <div className="w-16 h-0.5 bg-gold-500 mx-auto mt-4 mb-4"></div>
-            <p className="text-stone-600 text-xs sm:text-sm">Answers to key questions asked by People Ops, HR teams, and corporate travel desks.</p>
-        </div>
-
-        <div className="space-y-4" data-aos="fade-up">
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50" open>
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Can you handle large corporate groups of up to 100 employees?</span>
-                    <span className="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Yes. Hotel Dale View features 32 spacious suites (330 sq. ft. each). Under double or triple sharing configurations, we comfortably host corporate delegations of up to 96 delegates with dedicated dining and event management.
-                </div>
-            </details>
-
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Do you provide GST invoices for corporate tax deductions?</span>
-                    <span className="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Yes, we provide 100% compliant GST invoices mentioning your company’s legal name and GSTIN to facilitate seamless corporate expense claims and input tax credit (ITC).
-                </div>
-            </details>
-
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Is high-speed Wi-Fi available throughout the hotel?</span>
-                    <span className="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Yes, high-speed Wi-Fi connectivity is available across all guest suites, dining rooms, lobbies, and open terrace areas to support video conferences and remote work sessions.
-                </div>
-            </details>
-
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Can you organize local sightseeing to Solang Valley and Rohtang?</span>
-                    <span className="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Yes, our travel desk arranges private tempo travelers, SUVs, and coaches for excursion trips to Solang Valley, Rohtang Pass permits, Atal Tunnel, and Old Manali.
-                </div>
-            </details>
-        </div>
-
-    </div>
-</section>
+<DynamicFaqSection
+  faqs={faqs}
+  eyebrow="Corporate Clarity"
+  heading="Corporate Booking FAQs"
+  subtitle="Answers to key questions asked by People Ops, HR teams, and corporate travel desks."
+  sectionClassName="py-20 bg-[#f8f6f0] border-t border-stone-200/80"
+  cardClassName="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50"
+  chevronWrapClassName="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4"
+  openFirst
+/>
 
 
 <section className="py-16 bg-[#181d22] text-white relative overflow-hidden">

@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import type { RowDataPacket } from 'mysql2/promise';
 import { PAGE_SEO, type PageSeoConfig } from '@/data/seo';
+import { getPublishedBlogBySlug } from './blogs';
+import { getPublishedCustomPageBySlug } from './custom-pages';
 import { ensureDatabaseReady, isDatabaseConfigured } from './db';
+import { buildFaqJsonLd, FAQ_PAGE_OPTIONS, listFaqsForPage } from './faqs';
 
 export interface PageSeoInput {
   routeKey: string;
@@ -247,4 +250,98 @@ export async function getDynamicMetadata(routeKey: string): Promise<Metadata> {
       images: seo.twitterImage ? [seo.twitterImage] : undefined,
     },
   };
+}
+
+const FAQ_ROUTE_SET = new Set(FAQ_PAGE_OPTIONS.map((o) => o.value));
+
+export async function getHeadJsonLdForPath(
+  pathname: string
+): Promise<Array<Record<string, unknown>>> {
+  const norm = normalizeRouteKey(pathname);
+  if (norm === '/admin' || norm.startsWith('/admin/') || norm.startsWith('/api/')) {
+    return [];
+  }
+
+  // Blog article detail page (/blog/<slug>)
+  if (norm.startsWith('/blog/') && norm.length > '/blog/'.length) {
+    const slug = norm.slice('/blog/'.length);
+    const [post, seo] = await Promise.all([
+      getPublishedBlogBySlug(slug),
+      getEffectivePageSeo(norm),
+    ]);
+    if (seo.hasOverride && seo.jsonLd.length > 0) {
+      return seo.jsonLd;
+    }
+    if (!post) return [];
+    return [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: post.seoTitle || post.title,
+        description: post.seoDescription || post.excerpt,
+        image: post.ogImage || post.coverImage,
+        author: {
+          '@type': 'Organization',
+          name: post.author,
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Hotel Dale View by Carlton Suites',
+        },
+        datePublished: post.publishedAt || post.createdAt,
+        dateModified: post.updatedAt,
+        mainEntityOfPage:
+          post.canonicalUrl || `https://daleviewhotel.com/blog/${post.slug}`,
+      },
+    ];
+  }
+
+  const seo = await getEffectivePageSeo(norm);
+  let schemas = [...(seo.jsonLd || [])];
+
+  // If custom CMS page exists (/my-page) and has no page_seo JSON-LD override, use its schema
+  if (!seo.isBuiltIn && schemas.length === 0) {
+    const customPage = await getPublishedCustomPageBySlug(norm.slice(1));
+    if (customPage) {
+      if (customPage.jsonLd.trim()) {
+        try {
+          const parsed = JSON.parse(customPage.jsonLd) as
+            | Record<string, unknown>
+            | Array<Record<string, unknown>>;
+          schemas = Array.isArray(parsed) ? parsed : [parsed];
+        } catch {
+          // Ignore invalid JSON
+        }
+      }
+      if (schemas.length === 0) {
+        schemas = [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'WebPage',
+            name: customPage.seoTitle || customPage.title,
+            description: customPage.seoDescription || customPage.subtitle,
+            url: customPage.canonicalUrl || `https://daleviewhotel.com/${customPage.slug}`,
+          },
+        ];
+      }
+    }
+  }
+
+  // Keep FAQPage schema synced with dynamic MySQL FAQs on FAQ-enabled routes
+  if (FAQ_ROUTE_SET.has(norm)) {
+    const faqs = await listFaqsForPage(norm);
+    const faqSchema = buildFaqJsonLd(faqs);
+    if (faqSchema) {
+      const idx = schemas.findIndex((s) => s['@type'] === 'FAQPage');
+      if (idx >= 0) {
+        schemas[idx] = faqSchema;
+      } else {
+        schemas.push(faqSchema);
+      }
+    } else {
+      schemas = schemas.filter((s) => s['@type'] !== 'FAQPage');
+    }
+  }
+
+  return schemas;
 }

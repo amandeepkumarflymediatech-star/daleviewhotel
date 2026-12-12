@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPublishedCustomPageBySlug } from '@/lib/custom-pages';
 import { getEffectivePageSeo } from '@/lib/seo-db';
-import { JsonLd } from '@/components/JsonLd';
 
 export const dynamic = 'force-dynamic';
 
@@ -124,25 +123,8 @@ export default async function CustomDynamicPage({
   const page = await getPublishedCustomPageBySlug(slug);
   if (!page) notFound();
 
-  let jsonLdData: Record<string, unknown> | Array<Record<string, unknown>> = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: page.seoTitle || page.title,
-    description: page.seoDescription || page.subtitle,
-    url: page.canonicalUrl || `https://daleviewhotel.com/${page.slug}`,
-  };
-  if (page.jsonLd.trim()) {
-    try {
-      jsonLdData = JSON.parse(page.jsonLd) as Record<string, unknown>;
-    } catch {
-      // Fallback to generated WebPage schema
-    }
-  }
-
   return (
     <>
-      <JsonLd data={jsonLdData} />
-
       <section className="relative pt-36 pb-20 lg:pt-44 lg:pb-24 bg-[#0d1014] text-white overflow-hidden">
         <div className="absolute inset-0">
           <img

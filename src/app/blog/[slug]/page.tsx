@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getPublishedBlogBySlug } from '@/lib/blogs';
-import { JsonLd } from '@/components/JsonLd';
+import { getEffectivePageSeo } from '@/lib/seo-db';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,21 +20,39 @@ export async function generateMetadata({
     };
   }
 
-  const title = post.seoTitle || post.title;
-  const description = post.seoDescription || post.excerpt || post.title;
+  const seoOverride = await getEffectivePageSeo(`/blog/${post.slug}`);
+  const title =
+    (seoOverride.hasOverride && seoOverride.title) || post.seoTitle || post.title;
+  const description =
+    (seoOverride.hasOverride && seoOverride.description) ||
+    post.seoDescription ||
+    post.excerpt ||
+    post.title;
   const canonical =
-    post.canonicalUrl || `https://daleviewhotel.com/blog/${post.slug}`;
-  const image = post.ogImage || post.coverImage;
+    (seoOverride.hasOverride && seoOverride.canonicalUrl) ||
+    post.canonicalUrl ||
+    `https://daleviewhotel.com/blog/${post.slug}`;
+  const image =
+    (seoOverride.hasOverride && seoOverride.ogImage) ||
+    post.ogImage ||
+    post.coverImage;
+  const keywords =
+    (seoOverride.hasOverride && seoOverride.keywords) ||
+    post.seoKeywords ||
+    undefined;
 
   return {
     title,
     description,
-    keywords: post.seoKeywords || undefined,
+    keywords,
     alternates: { canonical },
     openGraph: {
       siteName: 'Hotel Dale View by Carlton Suites',
-      title: post.ogTitle || title,
-      description: post.ogDescription || description,
+      title: (seoOverride.hasOverride && seoOverride.ogTitle) || post.ogTitle || title,
+      description:
+        (seoOverride.hasOverride && seoOverride.ogDescription) ||
+        post.ogDescription ||
+        description,
       url: canonical,
       type: 'article',
       locale: 'en_IN',
@@ -42,20 +60,29 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: post.ogTitle || title,
-      description: post.ogDescription || description,
-      images: image ? [image] : undefined,
+      title:
+        (seoOverride.hasOverride && seoOverride.twitterTitle) ||
+        post.ogTitle ||
+        title,
+      description:
+        (seoOverride.hasOverride && seoOverride.twitterDescription) ||
+        post.ogDescription ||
+        description,
+      images:
+        (seoOverride.hasOverride && seoOverride.twitterImage) || image
+          ? [(seoOverride.hasOverride && seoOverride.twitterImage) || image]
+          : undefined,
     },
   };
 }
 
 function renderFormattedContent(raw: string) {
   const trimmed = raw.trim();
-  // If user pasted HTML block tags, render directly
-  if (/<(p|h[1-6]|ul|ol|div|blockquote|section)\b/i.test(trimmed)) {
+  // If user pasted HTML block tags (or CKEditor output), render directly
+  if (/<(p|h[1-6]|ul|ol|div|blockquote|section|table|figure)\b/i.test(trimmed)) {
     return (
       <div
-        className="space-y-4 text-stone-700 text-base leading-relaxed [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:text-stone-900 [&_h2]:pt-4 [&_h3]:font-serif [&_h3]:text-xl [&_h3]:text-stone-900 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-gold-600 [&_a]:underline"
+        className="space-y-4 text-stone-700 text-base leading-relaxed [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:text-stone-900 [&_h2]:pt-4 [&_h3]:font-serif [&_h3]:text-xl [&_h3]:text-stone-900 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-gold-600 [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-gold-400 [&_blockquote]:pl-4 [&_blockquote]:italic [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-stone-200 [&_td]:p-2.5 [&_th]:border [&_th]:border-stone-200 [&_th]:bg-stone-50 [&_th]:p-2.5"
         dangerouslySetInnerHTML={{ __html: trimmed }}
       />
     );
@@ -124,30 +151,8 @@ export default async function BlogDetailPage({
       })
     : '';
 
-  const blogJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: post.seoTitle || post.title,
-    description: post.seoDescription || post.excerpt,
-    image: post.ogImage || post.coverImage,
-    author: {
-      '@type': 'Organization',
-      name: post.author,
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Hotel Dale View by Carlton Suites',
-    },
-    datePublished: post.publishedAt || post.createdAt,
-    dateModified: post.updatedAt,
-    mainEntityOfPage:
-      post.canonicalUrl || `https://daleviewhotel.com/blog/${post.slug}`,
-  };
-
   return (
     <>
-      <JsonLd data={blogJsonLd} />
-
       <section className="relative pt-36 pb-16 lg:pt-44 lg:pb-20 bg-[#0d1014] text-white overflow-hidden">
         <div className="absolute inset-0">
           <img

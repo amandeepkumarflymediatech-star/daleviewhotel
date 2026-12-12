@@ -4,8 +4,10 @@ import React, {  } from 'react';
 import Link from 'next/link';
 import { getDefaultDates, useSite } from '@/components/SiteContext';
 import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { DynamicFaqSection } from '@/components/DynamicFaqSection';
+import type { FaqItem } from '@/lib/faqs';
 
-export function RoomsPageView() {
+export function RoomsPageView({ faqs = [] }: { faqs?: FaqItem[] }) {
   const {
     openBookingModal,
     openVideoModal,
@@ -776,92 +778,15 @@ export function RoomsPageView() {
 </section>
 
 
-<section className="py-24 bg-[#faf8f5] relative border-t border-stone-200/80 overflow-hidden">
-    <div className="max-w-4xl mx-auto px-6">
-        
-        <div className="text-center max-w-2xl mx-auto mb-14" data-aos="fade-up">
-            <span className="text-[#8f6838] font-sans text-xs uppercase tracking-[0.25em] font-bold flex items-center justify-center gap-2">
-                Frequently Asked Questions </span>
-            <h2 className="font-serif text-3xl sm:text-4xl uppercase text-stone-900 font-normal mt-2">
-                FAQ’S
-            </h2>
-            <div className="w-16 h-0.5 bg-gold-500 mx-auto mt-4 mb-4"></div>
-            <p className="text-stone-600 text-xs sm:text-sm font-sans">
-                Common questions about room reservations, cancellation policy, payments, and room facilities at Dale View Manali.
-            </p>
-        </div>
-
-        <div className="space-y-4" data-aos="fade-up">
-            
-            
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>How can I reserve the room?</span>
-                    <span className="w-8 h-8 rounded-full bg-[#faf8f5] border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Just by filling out the simple quotation on the website, including preferred dates and preferences, you can easily reserve your room.
-                </div>
-            </details>
-
-            
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Is it possible to cancel or modify the reservation online?</span>
-                    <span className="w-8 h-8 rounded-full bg-[#faf8f5] border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Yes, you can easily cancel or modify the reservation, but it is not a priority on the spot.
-                </div>
-            </details>
-
-            
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>What’s the cancellation policy of your hotel?</span>
-                    <span className="w-8 h-8 rounded-full bg-[#faf8f5] border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Our cancellation policy depends on the rate plan, booking platform or the travel agent you used to make the reservation.
-                </div>
-            </details>
-
-            
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Is there a need for a credit card to secure the reservation?</span>
-                    <span className="w-8 h-8 rounded-full bg-[#faf8f5] border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Not necessarily; other alternative payment methods can be accepted to secure the reservation.
-                </div>
-            </details>
-
-            
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>What facilities are included in the rooms?</span>
-                    <span className="w-8 h-8 rounded-full bg-[#faf8f5] border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    The facilities that are included in the room are free high-speed Wi-Fi, TV, a small refrigerator and a coffee maker; the rest depends on the room category you choose.
-                </div>
-            </details>
-
-        </div>
-
-    </div>
-</section>
+<DynamicFaqSection
+  faqs={faqs}
+  eyebrow="Frequently Asked Questions"
+  heading="FAQ’S"
+  subtitle="Common questions about room reservations, cancellation policy, payments, and room facilities at Dale View Manali."
+  sectionClassName="py-24 bg-[#faf8f5] relative border-t border-stone-200/80 overflow-hidden"
+  cardClassName="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50"
+  chevronWrapClassName="w-8 h-8 rounded-full bg-[#faf8f5] border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4"
+/>
 
 
     </>

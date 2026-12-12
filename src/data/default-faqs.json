@@ -1,0 +1,268 @@
+[
+  {
+    "pageKey": "/",
+    "question": "Do couples need to book in advance or at arrival?",
+    "answer": "Couples can book in advance, preventing any inconvenience afterwards, making it the best hotel in Manali for couples.",
+    "sortOrder": 1,
+    "isActive": true
+  },
+  {
+    "pageKey": "/",
+    "question": "When should I check in to your hotel?",
+    "answer": "You can check in to our hotel between 1:00 pm and 11:00 pm to avoid any further hassle. You can get in touch with us directly to ask several questions regarding this.",
+    "sortOrder": 2,
+    "isActive": true
+  },
+  {
+    "pageKey": "/",
+    "question": "Are breakfast and dinner charges separate from the room tariff?",
+    "answer": "Breakfast is included in our room tariff, however, our standard room service does not include dinner.",
+    "sortOrder": 3,
+    "isActive": true
+  },
+  {
+    "pageKey": "/",
+    "question": "How do I reserve rooms for the family at your hotel?",
+    "answer": "You can directly call us at +91 6284106536 or fill out the form provided on our official website to reserve the room for your family in advance.",
+    "sortOrder": 4,
+    "isActive": true
+  },
+  {
+    "pageKey": "/",
+    "question": "How much advance payment is required while booking?",
+    "answer": "An advance payment depends on the particular booking platform you choose, allowing you to pay at the hotel or make an advance payment.",
+    "sortOrder": 5,
+    "isActive": true
+  },
+  {
+    "pageKey": "/",
+    "question": "Is parking included in charges or is it complimentary?",
+    "answer": "Parking is complimentary with our room services, providing you with a secure and safe area for your vehicle.",
+    "sortOrder": 6,
+    "isActive": true
+  },
+  {
+    "pageKey": "/rooms",
+    "question": "How can I reserve the room?",
+    "answer": "Just by filling out the simple quotation on the website, including preferred dates and preferences, you can easily reserve your room.",
+    "sortOrder": 1,
+    "isActive": true
+  },
+  {
+    "pageKey": "/rooms",
+    "question": "Is it possible to cancel or modify the reservation online?",
+    "answer": "Yes, you can easily cancel or modify the reservation, but it is not a priority on the spot.",
+    "sortOrder": 2,
+    "isActive": true
+  },
+  {
+    "pageKey": "/rooms",
+    "question": "What’s the cancellation policy of your hotel?",
+    "answer": "Our cancellation policy depends on the rate plan, booking platform or the travel agent you used to make the reservation.",
+    "sortOrder": 3,
+    "isActive": true
+  },
+  {
+    "pageKey": "/rooms",
+    "question": "Is there a need for a credit card to secure the reservation?",
+    "answer": "Not necessarily; other alternative payment methods can be accepted to secure the reservation.",
+    "sortOrder": 4,
+    "isActive": true
+  },
+  {
+    "pageKey": "/rooms",
+    "question": "What facilities are included in the rooms?",
+    "answer": "The facilities that are included in the room are free high-speed Wi-Fi, TV, a small refrigerator and a coffee maker; the rest depends on the room category you choose.",
+    "sortOrder": 5,
+    "isActive": true
+  },
+  {
+    "pageKey": "/about",
+    "question": "Should I make the room bookings in advance or not?",
+    "answer": "Yes, you can make advance room bookings to prevent any inconvenience during your move-in time, providing you with a comfortable stay experience.",
+    "sortOrder": 1,
+    "isActive": true
+  },
+  {
+    "pageKey": "/about",
+    "question": "Do you accept urgent room bookings or not?",
+    "answer": "Yes, we do provide urgent room bookings if you contact us directly on our provided numbers.",
+    "sortOrder": 2,
+    "isActive": true
+  },
+  {
+    "pageKey": "/about",
+    "question": "Can I get the free quote before booking the rooms in your hotel?",
+    "answer": "Yes, you can check the free room booking quote online, or contact us directly as well to get the free room quotes before making bookings.",
+    "sortOrder": 3,
+    "isActive": true
+  },
+  {
+    "pageKey": "/about",
+    "question": "What is the right time to contact your team members for room booking?",
+    "answer": "You can contact our team members between 10:00 am and 8:00 pm to get everything answered precisely regarding your specific doubt.",
+    "sortOrder": 4,
+    "isActive": true
+  },
+  {
+    "pageKey": "/about",
+    "question": "Are room heaters available in each room or not?",
+    "answer": "Yes, room heaters are available; however, they might charge you separately in your overall booking cost.",
+    "sortOrder": 5,
+    "isActive": true
+  },
+  {
+    "pageKey": "/about",
+    "question": "How far is your hotel from Mall Road?",
+    "answer": "Our hotel is 5.2 km away from Mall Road, requiring a 10-minute drive and eventually taking you to the breathtaking beauty of our Himalayan ranges and ridges.",
+    "sortOrder": 6,
+    "isActive": true
+  },
+  {
+    "pageKey": "/dining",
+    "question": "Is a reservation required, or can you accommodate walk-in guests?",
+    "answer": "We can accommodate walk-in guests, but reservations are recommended.",
+    "sortOrder": 1,
+    "isActive": true
+  },
+  {
+    "pageKey": "/dining",
+    "question": "What are your current operational hours?",
+    "answer": "Our current operational hours are 24 hours a day, 7 days a week.",
+    "sortOrder": 2,
+    "isActive": true
+  },
+  {
+    "pageKey": "/dining",
+    "question": "What makes the in-house hill view dining experience unique?",
+    "answer": "Our hotel combines the journey with views of the surrounding hills. If you are joining us for a gala dinner, then the open-air terrace ensures nature is always a part of your dining experience.",
+    "sortOrder": 3,
+    "isActive": true
+  },
+  {
+    "pageKey": "/dining",
+    "question": "What type of cuisine is served by you during the gala dinner?",
+    "answer": "During the gala dinner, we offer Indian, continental and special Himachali dishes.",
+    "sortOrder": 4,
+    "isActive": true
+  },
+  {
+    "pageKey": "/dining",
+    "question": "Do you have both vegetarian and non-vegetarian options on the menu?",
+    "answer": "Yes, we also have both vegetarian and non-vegetarian options on our menu.",
+    "sortOrder": 5,
+    "isActive": true
+  },
+  {
+    "pageKey": "/college-booking",
+    "question": "Are female and male students given segregated wings or floors?",
+    "answer": "Yes, we organize room allocations so that female and male student rooms are on separate floors or dedicated wings, with faculty suites positioned centrally for supervision.",
+    "sortOrder": 1,
+    "isActive": true
+  },
+  {
+    "pageKey": "/college-booking",
+    "question": "Is the property safe for college students?",
+    "answer": "Hotel Dale View is protected with 24/7 CCTV surveillance across all corridors, entry gates, and public areas, supported by round-the-clock security personnel and a front desk team on active duty.",
+    "sortOrder": 2,
+    "isActive": true
+  },
+  {
+    "pageKey": "/college-booking",
+    "question": "Can our tour buses reach and park comfortably at the hotel?",
+    "answer": "Yes, Hotel Dale View is located along Kanyal Road above Simsa Village, accessible by full-sized luxury tourist buses and coaches, with dedicated parking and driver facilities on premises.",
+    "sortOrder": 3,
+    "isActive": true
+  },
+  {
+    "pageKey": "/college-booking",
+    "question": "Are DJ night and bonfire included in student packages?",
+    "answer": "Yes, complimentary or subsidized DJ music nights and outdoor evening bonfires are included for large college groups booking the MAP or AP meal plans.",
+    "sortOrder": 4,
+    "isActive": true
+  },
+  {
+    "pageKey": "/corporate-booking",
+    "question": "Can you handle large corporate groups of up to 100 employees?",
+    "answer": "Yes. Hotel Dale View features 32 spacious suites (330 sq. ft. each). Under double or triple sharing configurations, we comfortably host corporate delegations of up to 96 delegates with dedicated dining and event management.",
+    "sortOrder": 1,
+    "isActive": true
+  },
+  {
+    "pageKey": "/corporate-booking",
+    "question": "Do you provide GST invoices for corporate tax deductions?",
+    "answer": "Yes, we provide 100% compliant GST invoices mentioning your company’s legal name and GSTIN to facilitate seamless corporate expense claims and input tax credit (ITC).",
+    "sortOrder": 2,
+    "isActive": true
+  },
+  {
+    "pageKey": "/corporate-booking",
+    "question": "Is high-speed Wi-Fi available throughout the hotel?",
+    "answer": "Yes, high-speed Wi-Fi connectivity is available across all guest suites, dining rooms, lobbies, and open terrace areas to support video conferences and remote work sessions.",
+    "sortOrder": 3,
+    "isActive": true
+  },
+  {
+    "pageKey": "/corporate-booking",
+    "question": "Can you organize local sightseeing to Solang Valley and Rohtang?",
+    "answer": "Yes, our travel desk arranges private tempo travelers, SUVs, and coaches for excursion trips to Solang Valley, Rohtang Pass permits, Atal Tunnel, and Old Manali.",
+    "sortOrder": 4,
+    "isActive": true
+  },
+  {
+    "pageKey": "/destination-wedding-manali",
+    "question": "How many guests can stay at Hotel Dale View for a destination wedding?",
+    "answer": "Our hotel offers 32 spacious 330 sq. ft. suites. With comfortable triple-sharing options, we comfortably accommodate up to 96 residential wedding guests under one roof.",
+    "sortOrder": 1,
+    "isActive": true
+  },
+  {
+    "pageKey": "/destination-wedding-manali",
+    "question": "Can we book the entire hotel exclusively for our wedding party?",
+    "answer": "Yes, we provide full resort buyout options so that you and your guests enjoy 100% private access to all suites, lawns, restaurant, and outdoor terraces without outside disturbance.",
+    "sortOrder": 2,
+    "isActive": true
+  },
+  {
+    "pageKey": "/destination-wedding-manali",
+    "question": "Do you provide pure vegetarian and Jain catering for weddings?",
+    "answer": "Yes, our in-house master chefs have extensive experience curating specialized Jain food (no onion, no garlic), authentic Himachali Dham, North Indian, and multi-cuisine gala buffets.",
+    "sortOrder": 3,
+    "isActive": true
+  },
+  {
+    "pageKey": "/destination-wedding-manali",
+    "question": "Is bus parking and driver lodging available at the venue?",
+    "answer": "Yes, we have dedicated secure on-site parking for large tourist buses and traveler coaches on Kanyal Road, as well as driver rest facilities.",
+    "sortOrder": 4,
+    "isActive": true
+  },
+  {
+    "pageKey": "/special-day-booking",
+    "question": "Can you arrange a secret surprise for my spouse or partner?",
+    "answer": "Absolutely! Our concierge specializes in surprise coordination. We can prepare the room decor, chilled treats, floral arrangements, and cake beforehand so everything is ready the moment you walk into the suite.",
+    "sortOrder": 1,
+    "isActive": true
+  },
+  {
+    "pageKey": "/special-day-booking",
+    "question": "Where is the candlelight dinner served?",
+    "answer": "Candlelight dinners can be hosted either privately on your suite's scenic balcony overlooking the Pir Panjal mountains or at our open-air terrace under the starry Himalayan sky.",
+    "sortOrder": 2,
+    "isActive": true
+  },
+  {
+    "pageKey": "/special-day-booking",
+    "question": "What kind of celebration cakes can you provide?",
+    "answer": "We bake fresh artisanal cakes in chocolate truffle, black forest, red velvet, butterscotch, and fruit flavors, complete with custom chocolate plaques and candle setups. Pure eggless options are standard.",
+    "sortOrder": 3,
+    "isActive": true
+  },
+  {
+    "pageKey": "/special-day-booking",
+    "question": "Is advance booking needed for celebration setups?",
+    "answer": "We recommend booking at least 24 to 48 hours in advance so our florist and culinary team can curate the freshest flowers and custom desserts to perfection.",
+    "sortOrder": 4,
+    "isActive": true
+  }
+]

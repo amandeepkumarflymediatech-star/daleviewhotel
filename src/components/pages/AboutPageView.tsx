@@ -3,8 +3,10 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useSite } from '@/components/SiteContext';
+import { DynamicFaqSection } from '@/components/DynamicFaqSection';
+import type { FaqItem } from '@/lib/faqs';
 
-export function AboutPageView() {
+export function AboutPageView({ faqs = [] }: { faqs?: FaqItem[] }) {
   const {
     openBookingModal,
     openVideoModal,
@@ -448,105 +450,12 @@ export function AboutPageView() {
 </section>
 
 
-<section className="py-24 bg-white relative border-t border-stone-200/80 overflow-hidden">
-    <div className="max-w-4xl mx-auto px-6">
-        
-        <div className="text-center max-w-2xl mx-auto mb-14" data-aos="fade-up">
-            <span className="text-[#8f6838] font-sans text-xs uppercase tracking-[0.25em] font-bold flex items-center justify-center gap-2">
-                Frequently Asked Questions </span>
-            <h2 className="font-serif text-3xl sm:text-4xl uppercase text-stone-900 font-normal mt-2">
-                FAQs
-            </h2>
-            <div className="w-16 h-0.5 bg-gold-500 mx-auto mt-4 mb-4"></div>
-            <p className="text-stone-600 text-xs sm:text-sm font-sans">
-                Common questions about room bookings, location distance, quotes, and amenities at Hotel Dale View Manali.
-            </p>
-        </div>
-
-        <div className="space-y-4" data-aos="fade-up">
-            
-            
-            <details className="group bg-[#faf8f5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Should I make the room bookings in advance or not?</span>
-                    <span className="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Yes, you can make advance room bookings to prevent any inconvenience during your move-in time, providing you with a comfortable stay experience.
-                </div>
-            </details>
-
-            
-            <details className="group bg-[#faf8f5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Do you accept urgent room bookings or not?</span>
-                    <span className="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Yes, we do provide urgent room bookings if you contact us directly on our provided numbers.
-                </div>
-            </details>
-
-            
-            <details className="group bg-[#faf8f5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Can I get the free quote before booking the rooms in your hotel?</span>
-                    <span className="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Yes, you can check the free room booking quote online, or contact us directly as well to get the free room quotes before making bookings.
-                </div>
-            </details>
-
-            
-            <details className="group bg-[#faf8f5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>What is the right time to contact your team members for room booking?</span>
-                    <span className="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    You can contact our team members between 10:00 am and 8:00 pm to get everything answered precisely regarding your specific doubt.
-                </div>
-            </details>
-
-            
-            <details className="group bg-[#faf8f5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Are room heaters available in each room or not?</span>
-                    <span className="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Yes, room heaters are available; however, they might charge you separately in your overall booking cost.
-                </div>
-            </details>
-
-            
-            <details className="group bg-[#faf8f5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>How far is your hotel from Mall Road?</span>
-                    <span className="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Our hotel is 5.2 km away from Mall Road, requiring a 10-minute drive and eventually taking you to the breathtaking beauty of our Himalayan ranges and ridges.
-                </div>
-            </details>
-
-        </div>
-
-    </div>
-</section>
+<DynamicFaqSection
+  faqs={faqs}
+  eyebrow="Frequently Asked Questions"
+  heading="FAQs"
+  subtitle="Common questions about room bookings, location distance, quotes, and amenities at Hotel Dale View Manali."
+/>
 
 
     </>

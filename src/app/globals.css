@@ -118,3 +118,46 @@ body {
 .spin-slow {
   animation: spinSlow 14s linear infinite;
 }
+
+/* CKEditor 5 Admin Styling */
+.dale-ckeditor .ck.ck-toolbar {
+  border: 0 !important;
+  border-bottom: 1px solid #e7e5e4 !important;
+  background: #faf8f5 !important;
+}
+.dale-ckeditor .ck.ck-editor__main > .ck-editor__editable {
+  border: 0 !important;
+  box-shadow: none !important;
+  min-height: 185px;
+  max-height: 270px;
+  overflow-y: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #1c1917;
+  padding: 0.75rem 1rem !important;
+}
+.dale-ckeditor .ck.ck-editor__editable h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0.65rem 0 0.35rem;
+}
+.dale-ckeditor .ck.ck-editor__editable h3 {
+  font-size: 1.075rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0.25rem;
+}
+.dale-ckeditor .ck.ck-editor__editable ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.dale-ckeditor .ck.ck-editor__editable ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.dale-ckeditor .ck-source-editing-area textarea {
+  min-height: 185px;
+  max-height: 270px;
+  overflow-y: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+}

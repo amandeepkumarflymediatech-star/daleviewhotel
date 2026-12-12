@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { getDynamicMetadata } from '@/lib/seo-db';
-import { DynamicJsonLd } from '@/components/DynamicJsonLd';
 import { DynamicPageAddons } from '@/components/DynamicPageAddons';
 import { GalleryPageView } from '@/components/pages/GalleryPageView';
 
@@ -13,7 +12,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Page() {
   return (
     <>
-      <DynamicJsonLd routeKey="/gallery" />
       <GalleryPageView />
       <DynamicPageAddons routeKey="/gallery" />
     </>

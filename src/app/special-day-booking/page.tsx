@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getDynamicMetadata } from '@/lib/seo-db';
-import { DynamicJsonLd } from '@/components/DynamicJsonLd';
+import { listFaqsForPage } from '@/lib/faqs';
 import { DynamicPageAddons } from '@/components/DynamicPageAddons';
 import { SpecialDayBookingPageView } from '@/components/pages/SpecialDayBookingPageView';
 
@@ -10,11 +10,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return getDynamicMetadata('/special-day-booking');
 }
 
-export default function Page() {
+export default async function Page() {
+  const faqs = await listFaqsForPage('/special-day-booking');
   return (
     <>
-      <DynamicJsonLd routeKey="/special-day-booking" />
-      <SpecialDayBookingPageView />
+      <SpecialDayBookingPageView faqs={faqs} />
       <DynamicPageAddons routeKey="/special-day-booking" />
     </>
   );

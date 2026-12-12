@@ -3,8 +3,10 @@
 import React from 'react';
 import { useSite } from '@/components/SiteContext';
 import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { DynamicFaqSection } from '@/components/DynamicFaqSection';
+import type { FaqItem } from '@/lib/faqs';
 
-export function SpecialDayBookingPageView() {
+export function SpecialDayBookingPageView({ faqs = [] }: { faqs?: FaqItem[] }) {
   const {
     openBookingModal,
     openVideoModal,
@@ -386,71 +388,16 @@ export function SpecialDayBookingPageView() {
 </section>
 
 
-<section className="py-20 bg-[#f8f6f0] border-t border-stone-200/80">
-    <div className="max-w-4xl mx-auto px-6">
-        
-        <div className="text-center mb-14" data-aos="fade-up">
-            <span className="text-[#8f6838] font-sans text-xs uppercase tracking-[0.25em] font-bold flex items-center justify-center gap-2 mb-2">
-                Celebration Guidance </span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-stone-900 font-normal uppercase">
-                Special Day Celebration FAQs
-            </h2>
-            <div className="w-16 h-0.5 bg-gold-500 mx-auto mt-4 mb-4"></div>
-            <p className="text-stone-600 text-xs sm:text-sm">Everything you need to know about celebrating birthdays, anniversaries, and surprise proposals.</p>
-        </div>
-
-        <div className="space-y-4" data-aos="fade-up">
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50" open>
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Can you arrange a secret surprise for my spouse or partner?</span>
-                    <span className="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Absolutely! Our concierge specializes in surprise coordination. We can prepare the room decor, chilled treats, floral arrangements, and cake beforehand so everything is ready the moment you walk into the suite.
-                </div>
-            </details>
-
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Where is the candlelight dinner served?</span>
-                    <span className="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Candlelight dinners can be hosted either privately on your suite's scenic balcony overlooking the Pir Panjal mountains or at our open-air terrace under the starry Himalayan sky.
-                </div>
-            </details>
-
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>What kind of celebration cakes can you provide?</span>
-                    <span className="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    We bake fresh artisanal cakes in chocolate truffle, black forest, red velvet, butterscotch, and fruit flavors, complete with custom chocolate plaques and candle setups. Pure eggless options are standard.
-                </div>
-            </details>
-
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Is advance booking needed for celebration setups?</span>
-                    <span className="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    We recommend booking at least 24 to 48 hours in advance so our florist and culinary team can curate the freshest flowers and custom desserts to perfection.
-                </div>
-            </details>
-        </div>
-
-    </div>
-</section>
+<DynamicFaqSection
+  faqs={faqs}
+  eyebrow="Celebration Guidance"
+  heading="Special Day Celebration FAQs"
+  subtitle="Everything you need to know about celebrating birthdays, anniversaries, and surprise proposals."
+  sectionClassName="py-20 bg-[#f8f6f0] border-t border-stone-200/80"
+  cardClassName="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50"
+  chevronWrapClassName="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4"
+  openFirst
+/>
 
 
 <section className="py-16 bg-[#181d22] text-white relative overflow-hidden">

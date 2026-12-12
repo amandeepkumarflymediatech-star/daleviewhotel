@@ -4,8 +4,10 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { getDefaultDates, useSite } from '@/components/SiteContext';
 import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { DynamicFaqSection } from '@/components/DynamicFaqSection';
+import type { FaqItem } from '@/lib/faqs';
 
-export function HomePageView() {
+export function HomePageView({ faqs = [] }: { faqs?: FaqItem[] }) {
   const {
     openBookingModal,
     openVideoModal,
@@ -1281,105 +1283,12 @@ export function HomePageView() {
 </section>
 
 
-<section className="py-24 bg-white relative border-t border-stone-200/80 overflow-hidden">
-    <div className="max-w-4xl mx-auto px-6">
-        
-        <div className="text-center max-w-2xl mx-auto mb-14" data-aos="fade-up">
-            <span className="text-[#8f6838] font-sans text-xs uppercase tracking-[0.25em] font-bold flex items-center justify-center gap-2">
-                Frequently Asked Questions </span>
-            <h2 className="font-serif text-3xl sm:text-4xl uppercase text-stone-900 font-normal mt-2">
-                FAQs
-            </h2>
-            <div className="w-16 h-0.5 bg-gold-500 mx-auto mt-4 mb-4"></div>
-            <p className="text-stone-600 text-xs sm:text-sm font-sans">
-                Everything you need to know about room bookings, family stays, check-in timings, and dining at Hotel Dale View.
-            </p>
-        </div>
-
-        <div className="space-y-4" data-aos="fade-up">
-            
-            
-            <details className="group bg-[#faf8f5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Do couples need to book in advance or at arrival?</span>
-                    <span className="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Couples can book in advance, preventing any inconvenience afterwards, making it the best hotel in Manali for couples.
-                </div>
-            </details>
-
-            
-            <details className="group bg-[#faf8f5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>When should I check in to your hotel?</span>
-                    <span className="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    You can check in to our hotel between 1:00 pm and 11:00 pm to avoid any further hassle. You can get in touch with us directly to ask several questions regarding this.
-                </div>
-            </details>
-
-            
-            <details className="group bg-[#faf8f5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Are breakfast and dinner charges separate from the room tariff?</span>
-                    <span className="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Breakfast is included in our room tariff, however, our standard room service does not include dinner.
-                </div>
-            </details>
-
-            
-            <details className="group bg-[#faf8f5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>How do I reserve rooms for the family at your hotel?</span>
-                    <span className="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    You can directly call us at <a href="tel:+916284106536" className="text-gold-600 font-bold hover:underline">+91 6284106536</a> or fill out the form provided on our official website to reserve the room for your family in advance.
-                </div>
-            </details>
-
-            
-            <details className="group bg-[#faf8f5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>How much advance payment is required while booking?</span>
-                    <span className="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    An advance payment depends on the particular booking platform you choose, allowing you to pay at the hotel or make an advance payment.
-                </div>
-            </details>
-
-            
-            <details className="group bg-[#faf8f5] border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Is parking included in charges or is it complimentary?</span>
-                    <span className="w-8 h-8 rounded-full bg-white border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Parking is complimentary with our room services, providing you with a secure and safe area for your vehicle.
-                </div>
-            </details>
-
-        </div>
-
-    </div>
-</section>
+<DynamicFaqSection
+  faqs={faqs}
+  eyebrow="Frequently Asked Questions"
+  heading="FAQs"
+  subtitle="Everything you need to know about room bookings, family stays, check-in timings, and dining at Hotel Dale View."
+/>
 
 
     </>

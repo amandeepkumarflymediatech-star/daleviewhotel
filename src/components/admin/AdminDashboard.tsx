@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   DEFAULT_SITE_BRANDING,
   type SiteBrandingConfig,
 } from '@/data/branding';
+import { FAQ_PAGE_OPTIONS } from '@/data/faq-pages';
 import {
   DEFAULT_SEO_FILES_CONFIG,
   type SeoFilesConfig,
@@ -13,14 +15,36 @@ import {
 import type { BlogPost, BlogStatus } from '@/lib/blogs';
 import type { CustomPageRecord, CustomPageStatus } from '@/lib/custom-pages';
 import type { EnquiryRecord, EnquiryStatus } from '@/lib/enquiries';
+import type { FaqItem } from '@/lib/faqs';
 import type { PageContentOverride } from '@/lib/page-content';
 import type { MergedPageSeo } from '@/lib/seo-db';
 import { paginateList, PaginationBar } from './PaginationBar';
+
+const BlogCkEditor = dynamic(
+  () => import('./BlogCkEditor').then((m) => m.BlogCkEditor),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[220px] rounded-xl border border-stone-300 bg-stone-50 flex items-center justify-center text-xs text-stone-500">
+        Loading CKEditor...
+      </div>
+    ),
+  }
+);
+
+function stripHtmlTags(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 type NavSection =
   | 'overview'
   | 'pages'
   | 'blogs'
+  | 'faqs'
   | 'seo'
   | 'crawl'
   | 'scripts'
@@ -43,8 +67,13 @@ const SECTION_META: Record<
   },
   blogs: {
     label: 'Blogs & Articles',
-    subtitle: 'Publish travel guides and manage per-post SEO metadata',
+    subtitle: 'Publish travel guides with CKEditor and per-post SEO metadata',
     icon: 'fa-newspaper',
+  },
+  faqs: {
+    label: 'FAQs Manager',
+    subtitle: 'Create, edit, reorder and toggle dynamic FAQs across hotel pages',
+    icon: 'fa-circle-question',
   },
   seo: {
     label: 'Dynamic Page SEO',
@@ -142,6 +171,15 @@ const EMPTY_CUSTOM_PAGE_FORM = {
   jsonLd: '',
 };
 
+const EMPTY_FAQ_FORM = {
+  id: null as number | null,
+  pageKey: '/',
+  question: '',
+  answer: '',
+  sortOrder: 1,
+  isActive: true,
+};
+
 export function AdminDashboard() {
   const [authLoading, setAuthLoading] = useState(true);
   const [authConfigured, setAuthConfigured] = useState(true);
@@ -166,7 +204,11 @@ export function AdminDashboard() {
   const [blogsListPage, setBlogsListPage] = useState(1);
   const [blogSearch, setBlogSearch] = useState('');
   const [blogEditorStep, setBlogEditorStep] = useState(1);
+  const [faqsListPage, setFaqsListPage] = useState(1);
+  const [faqSearch, setFaqSearch] = useState('');
+  const [faqPageFilter, setFaqPageFilter] = useState('all');
   const [seoRoutesPage, setSeoRoutesPage] = useState(1);
+  const [seoSearch, setSeoSearch] = useState('');
   const [seoEditorStep, setSeoEditorStep] = useState(1);
   const [crawlSectionPage, setCrawlSectionPage] = useState(1);
   const [llmsPreviewPage, setLlmsPreviewPage] = useState(1);
@@ -181,9 +223,14 @@ export function AdminDashboard() {
   const [blogSaving, setBlogSaving] = useState(false);
   const [previewBlog, setPreviewBlog] = useState<BlogPost | null>(null);
 
+  const [faqs, setFaqs] = useState<FaqItem[]>([]);
+  const [faqForm, setFaqForm] = useState(EMPTY_FAQ_FORM);
+  const [faqSaving, setFaqSaving] = useState(false);
+
   const [seoPages, setSeoPages] = useState<MergedPageSeo[]>([]);
   const [selectedRoute, setSelectedRoute] = useState<string>('/');
   const [isCreatingSeo, setIsCreatingSeo] = useState(false);
+  const [previewSeo, setPreviewSeo] = useState<MergedPageSeo | null>(null);
   const [seoForm, setSeoForm] = useState({
     routeKey: '/',
     title: '',
@@ -282,11 +329,19 @@ export function AdminDashboard() {
     []
   );
 
+  const selectedRouteRef = useRef(selectedRoute);
+  selectedRouteRef.current = selectedRoute;
+  const isCreatingSeoRef = useRef(isCreatingSeo);
+  isCreatingSeoRef.current = isCreatingSeo;
+  const overrideRouteRef = useRef(overrideForm.routeKey);
+  overrideRouteRef.current = overrideForm.routeKey;
+
   const loadAllData = useCallback(async () => {
     setRefreshing(true);
     try {
       const [
         blogsRes,
+        faqsRes,
         seoRes,
         settingsRes,
         enqRes,
@@ -296,6 +351,7 @@ export function AdminDashboard() {
         seoFilesRes,
       ] = await Promise.all([
         fetch('/api/admin/blogs'),
+        fetch('/api/admin/faqs'),
         fetch('/api/admin/seo'),
         fetch('/api/admin/settings'),
         fetch('/api/enquiries?limit=150'),
@@ -305,7 +361,7 @@ export function AdminDashboard() {
         fetch('/api/admin/seo-files'),
       ]);
 
-      if ([blogsRes, seoRes, settingsRes, enqRes, pagesRes, contentRes, brandingRes, seoFilesRes].some((r) => r.status === 401)) {
+      if ([blogsRes, faqsRes, seoRes, settingsRes, enqRes, pagesRes, contentRes, brandingRes, seoFilesRes].some((r) => r.status === 401)) {
         setAuthenticated(false);
         setAuthError('Session expired or missing cookie. Please sign in again.');
         return;
@@ -319,12 +375,20 @@ export function AdminDashboard() {
         if (e.message) notify('err', `Blogs: ${e.message}`);
       }
 
+      if (faqsRes.ok) {
+        const d = (await faqsRes.json()) as { faqs: FaqItem[] };
+        setFaqs(d.faqs || []);
+      } else {
+        const e = (await faqsRes.json().catch(() => ({}))) as { message?: string };
+        if (e.message) notify('err', `FAQs: ${e.message}`);
+      }
+
       if (seoRes.ok) {
         const d = (await seoRes.json()) as { pages: MergedPageSeo[] };
         setSeoPages(d.pages || []);
         const current =
-          d.pages?.find((p) => p.routeKey === selectedRoute) || d.pages?.[0];
-        if (current && !isCreatingSeo) loadSeoSelection(current);
+          d.pages?.find((p) => p.routeKey === selectedRouteRef.current) || d.pages?.[0];
+        if (current && !isCreatingSeoRef.current) loadSeoSelection(current);
       } else {
         const e = (await seoRes.json().catch(() => ({}))) as { message?: string };
         if (e.message) notify('err', `SEO: ${e.message}`);
@@ -359,7 +423,7 @@ export function AdminDashboard() {
         };
         const ovs = d.overrides || [];
         setPageOverrides(ovs);
-        selectPageOverride(overrideForm.routeKey, ovs);
+        selectPageOverride(overrideRouteRef.current, ovs);
       }
 
       if (brandingRes.ok) {
@@ -384,14 +448,7 @@ export function AdminDashboard() {
     } finally {
       setRefreshing(false);
     }
-  }, [
-    loadSeoSelection,
-    notify,
-    isCreatingSeo,
-    overrideForm.routeKey,
-    selectPageOverride,
-    selectedRoute,
-  ]);
+  }, [loadSeoSelection, notify, selectPageOverride]);
 
   useEffect(() => {
     (async () => {
@@ -473,9 +530,9 @@ export function AdminDashboard() {
 
   const handleSaveBlog = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!blogForm.title.trim() || !blogForm.content.trim()) {
+    if (!blogForm.title.trim() || !stripHtmlTags(blogForm.content)) {
       setBlogEditorStep(1);
-      notify('err', 'Post title and content are required on Step 1.');
+      notify('err', 'Post title and article content are required on Step 1.');
       return;
     }
     setBlogSaving(true);
@@ -489,7 +546,10 @@ export function AdminDashboard() {
           body: JSON.stringify(blogForm),
         }
       );
-      const data = (await res.json()) as { blog?: BlogPost; message?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        blog?: BlogPost;
+        message?: string;
+      };
       if (res.ok && data.blog) {
         notify('ok', isEdit ? 'Blog post updated.' : 'Blog post created.');
         handleEditBlog(data.blog);
@@ -501,6 +561,8 @@ export function AdminDashboard() {
       } else {
         notify('err', data.message || 'Failed to save blog.');
       }
+    } catch {
+      notify('err', 'Network error while saving blog post.');
     } finally {
       setBlogSaving(false);
     }
@@ -508,13 +570,108 @@ export function AdminDashboard() {
 
   const handleDeleteBlog = async (id: number) => {
     if (!window.confirm('Delete this blog post permanently?')) return;
-    const res = await fetch(`/api/admin/blogs/${id}`, { method: 'DELETE' });
-    if (res.ok) {
-      notify('ok', 'Blog post deleted.');
-      setBlogs((prev) => prev.filter((b) => b.id !== id));
-      if (blogForm.id === id) setBlogForm(EMPTY_BLOG_FORM);
-    } else {
-      notify('err', 'Failed to delete blog.');
+    try {
+      const res = await fetch(`/api/admin/blogs/${id}`, { method: 'DELETE' });
+      const data = (await res.json().catch(() => ({}))) as { message?: string };
+      if (res.ok) {
+        notify('ok', 'Blog post deleted.');
+        setBlogs((prev) => prev.filter((b) => b.id !== id));
+        if (blogForm.id === id) setBlogForm(EMPTY_BLOG_FORM);
+        if (previewBlog?.id === id) setPreviewBlog(null);
+      } else {
+        notify('err', data.message || 'Failed to delete blog.');
+      }
+    } catch {
+      notify('err', 'Network error while deleting blog post.');
+    }
+  };
+
+  // FAQs CRUD
+  const handleEditFaq = (item: FaqItem) => {
+    setFaqForm({
+      id: item.id,
+      pageKey: item.pageKey,
+      question: item.question,
+      answer: item.answer,
+      sortOrder: item.sortOrder,
+      isActive: item.isActive,
+    });
+  };
+
+  const handleSaveFaq = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!faqForm.question.trim() || !faqForm.answer.trim()) {
+      notify('err', 'FAQ question and answer are required.');
+      return;
+    }
+    setFaqSaving(true);
+    try {
+      const isEdit = faqForm.id !== null;
+      const res = await fetch('/api/admin/faqs', {
+        method: isEdit ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(faqForm),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        faq?: FaqItem;
+        message?: string;
+      };
+      if (res.ok && data.faq) {
+        notify('ok', isEdit ? 'FAQ updated.' : 'FAQ created.');
+        const listRes = await fetch('/api/admin/faqs');
+        if (listRes.ok) {
+          const ld = (await listRes.json()) as { faqs: FaqItem[] };
+          setFaqs(ld.faqs || []);
+        }
+        setFaqForm({
+          ...EMPTY_FAQ_FORM,
+          pageKey: data.faq.pageKey,
+          sortOrder: (faqs.filter((f) => f.pageKey === data.faq!.pageKey).length || 0) + 1,
+        });
+      } else {
+        notify('err', data.message || 'Failed to save FAQ.');
+      }
+    } catch {
+      notify('err', 'Network error while saving FAQ.');
+    } finally {
+      setFaqSaving(false);
+    }
+  };
+
+  const handleDeleteFaq = async (id: number) => {
+    if (!window.confirm('Delete this FAQ item permanently?')) return;
+    try {
+      const res = await fetch(`/api/admin/faqs?id=${id}`, { method: 'DELETE' });
+      const data = (await res.json().catch(() => ({}))) as { message?: string };
+      if (res.ok) {
+        notify('ok', 'FAQ deleted.');
+        setFaqs((prev) => prev.filter((f) => f.id !== id));
+        if (faqForm.id === id) setFaqForm(EMPTY_FAQ_FORM);
+      } else {
+        notify('err', data.message || 'Failed to delete FAQ.');
+      }
+    } catch {
+      notify('err', 'Network error while deleting FAQ.');
+    }
+  };
+
+  const handleToggleFaqActive = async (item: FaqItem) => {
+    try {
+      const res = await fetch('/api/admin/faqs', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: item.id, isActive: !item.isActive }),
+      });
+      if (res.ok) {
+        setFaqs((prev) =>
+          prev.map((f) => (f.id === item.id ? { ...f, isActive: !item.isActive } : f))
+        );
+        notify('ok', !item.isActive ? 'FAQ enabled.' : 'FAQ hidden.');
+      } else {
+        notify('err', 'Failed to update FAQ status.');
+      }
+    } catch {
+      notify('err', 'Network error while updating FAQ.');
     }
   };
 
@@ -680,7 +837,10 @@ export function AdminDashboard() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(seoForm),
       });
-      const data = (await res.json()) as { page?: MergedPageSeo; message?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        page?: MergedPageSeo;
+        message?: string;
+      };
       if (res.ok && data.page) {
         notify(
           'ok',
@@ -701,41 +861,52 @@ export function AdminDashboard() {
       } else {
         notify('err', data.message || 'Failed to save SEO.');
       }
+    } catch {
+      notify('err', 'Network error while saving SEO settings.');
     } finally {
       setSeoSaving(false);
     }
   };
 
-  const handleResetSeo = async () => {
-    const activePage = seoPages.find((p) => p.routeKey === seoForm.routeKey);
-    const isBuiltIn = activePage ? activePage.isBuiltIn : seoForm.routeKey in BUILTIN_PAGE_LABELS;
+  const handleResetSeo = async (targetRouteKey?: string) => {
+    const routeToDelete = targetRouteKey || seoForm.routeKey;
+    if (!routeToDelete) return;
+    const activePage = seoPages.find((p) => p.routeKey === routeToDelete);
+    const isBuiltIn = activePage
+      ? activePage.isBuiltIn
+      : routeToDelete in BUILTIN_PAGE_LABELS;
     const msg = isBuiltIn
-      ? `Reset custom SEO overrides for ${seoForm.routeKey}?`
-      : `Delete SEO entry for ${seoForm.routeKey} permanently?`;
+      ? `Reset custom SEO overrides for ${routeToDelete} to default?`
+      : `Delete SEO entry for ${routeToDelete} permanently?`;
     if (!window.confirm(msg)) return;
 
-    const res = await fetch(
-      `/api/admin/seo?routeKey=${encodeURIComponent(seoForm.routeKey)}`,
-      { method: 'DELETE' }
-    );
-    if (res.ok) {
-      notify(
-        'ok',
-        isBuiltIn
-          ? `Reset ${seoForm.routeKey} to default SEO.`
-          : `Deleted SEO page ${seoForm.routeKey}.`
+    try {
+      const res = await fetch(
+        `/api/admin/seo?routeKey=${encodeURIComponent(routeToDelete)}`,
+        { method: 'DELETE' }
       );
-      const listRes = await fetch('/api/admin/seo');
-      if (listRes.ok) {
-        const ld = (await listRes.json()) as { pages: MergedPageSeo[] };
-        setSeoPages(ld.pages || []);
-        const nextSelection =
-          ld.pages.find((p) => p.routeKey === seoForm.routeKey) || ld.pages[0];
-        if (nextSelection) loadSeoSelection(nextSelection);
+      const errData = (await res.json().catch(() => ({}))) as { message?: string };
+      if (res.ok) {
+        notify(
+          'ok',
+          isBuiltIn
+            ? `Reset ${routeToDelete} to default SEO.`
+            : `Deleted SEO page ${routeToDelete}.`
+        );
+        if (previewSeo?.routeKey === routeToDelete) setPreviewSeo(null);
+        const listRes = await fetch('/api/admin/seo');
+        if (listRes.ok) {
+          const ld = (await listRes.json()) as { pages: MergedPageSeo[] };
+          setSeoPages(ld.pages || []);
+          const nextSelection =
+            ld.pages.find((p) => p.routeKey === routeToDelete) || ld.pages[0];
+          if (nextSelection) loadSeoSelection(nextSelection);
+        }
+      } else {
+        notify('err', errData.message || 'Failed to delete/reset SEO entry.');
       }
-    } else {
-      const err = (await res.json().catch(() => ({}))) as { message?: string };
-      notify('err', err.message || 'Failed to delete/reset SEO entry.');
+    } catch {
+      notify('err', 'Network error while deleting SEO entry.');
     }
   };
 
@@ -930,7 +1101,31 @@ export function AdminDashboard() {
     );
   });
   const blogsPaginated = paginateList(filteredBlogs, blogsListPage, 4);
-  const seoRoutesPaginated = paginateList(seoPages, seoRoutesPage, 5);
+
+  const filteredFaqs = faqs.filter((f) => {
+    const pageOk = faqPageFilter === 'all' || f.pageKey === faqPageFilter;
+    const q = faqSearch.trim().toLowerCase();
+    if (!q) return pageOk;
+    return (
+      pageOk &&
+      (f.question.toLowerCase().includes(q) ||
+        f.answer.toLowerCase().includes(q) ||
+        f.pageKey.toLowerCase().includes(q))
+    );
+  });
+  const faqsPaginated = paginateList(filteredFaqs, faqsListPage, 5);
+
+  const filteredSeoPages = seoPages.filter((p) => {
+    const q = seoSearch.trim().toLowerCase();
+    if (!q) return true;
+    const label = BUILTIN_PAGE_LABELS[p.routeKey] || '';
+    return (
+      p.routeKey.toLowerCase().includes(q) ||
+      p.title.toLowerCase().includes(q) ||
+      label.toLowerCase().includes(q)
+    );
+  });
+  const seoRoutesPaginated = paginateList(filteredSeoPages, seoRoutesPage, 5);
 
   const llmsLines = (llmsPreview || '').split(/\r?\n/);
   const llmsPaginated = paginateList(llmsLines, llmsPreviewPage, 10);
@@ -980,6 +1175,13 @@ export function AdminDashboard() {
       label: 'Blogs',
       icon: 'fa-newspaper',
       badge: blogs.length,
+      group: 'Content & Pages',
+    },
+    {
+      key: 'faqs',
+      label: 'FAQs Manager',
+      icon: 'fa-circle-question',
+      badge: faqs.length || undefined,
       group: 'Content & Pages',
     },
     {
@@ -2176,6 +2378,13 @@ export function AdminDashboard() {
                             <div className="flex items-center gap-2 shrink-0">
                               <button
                                 type="button"
+                                onClick={() => handleEditBlog(post)}
+                                className="text-stone-700 hover:text-gold-700 font-medium cursor-pointer"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
                                 onClick={() => setPreviewBlog(post)}
                                 className="text-stone-700 hover:text-gold-700 font-medium cursor-pointer"
                               >
@@ -2370,15 +2579,14 @@ export function AdminDashboard() {
 
                     <div>
                       <label className="block text-xs font-bold uppercase text-stone-700 mb-1">
-                        Article Content * (Markdown or HTML)
+                        Article Content * (CKEditor 5 — Rich Text &amp; HTML Source)
                       </label>
-                      <textarea
-                        rows={7}
+                      <BlogCkEditor
                         value={blogForm.content}
-                        onChange={(e) =>
-                          setBlogForm({ ...blogForm, content: e.target.value })
+                        onChange={(html) =>
+                          setBlogForm((prev) => ({ ...prev, content: html }))
                         }
-                        className="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-mono"
+                        placeholder="Write your Manali travel guide, headings, lists, links, or tables..."
                       />
                     </div>
                   </div>
@@ -2520,6 +2728,274 @@ export function AdminDashboard() {
             </div>
           )}
 
+          {/* 3B. DYNAMIC FAQS MANAGER */}
+          {activeSection === 'faqs' && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-5 bg-white border border-stone-200 rounded-2xl p-4 space-y-3 h-fit">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-serif text-xl text-stone-900">
+                    FAQs ({filteredFaqs.length})
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFaqForm({
+                        ...EMPTY_FAQ_FORM,
+                        pageKey: faqPageFilter === 'all' ? '/' : faqPageFilter,
+                        sortOrder:
+                          faqs.filter(
+                            (f) =>
+                              f.pageKey === (faqPageFilter === 'all' ? '/' : faqPageFilter)
+                          ).length + 1,
+                      })
+                    }
+                    className="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-600 text-white text-xs font-bold cursor-pointer"
+                  >
+                    + New FAQ
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <select
+                    value={faqPageFilter}
+                    onChange={(e) => {
+                      setFaqPageFilter(e.target.value);
+                      setFaqsListPage(1);
+                    }}
+                    className="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs bg-stone-50"
+                  >
+                    <option value="all">All Pages ({faqs.length})</option>
+                    {FAQ_PAGE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="search"
+                    value={faqSearch}
+                    onChange={(e) => {
+                      setFaqSearch(e.target.value);
+                      setFaqsListPage(1);
+                    }}
+                    placeholder="Search FAQs..."
+                    className="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs"
+                  />
+                </div>
+
+                {filteredFaqs.length === 0 ? (
+                  <p className="text-xs text-stone-500 py-6 text-center">
+                    No FAQs match this filter.
+                  </p>
+                ) : (
+                  <>
+                    <div className="space-y-2">
+                      {faqsPaginated.slice.map((item) => (
+                        <div
+                          key={item.id}
+                          className={`p-3 rounded-xl border transition-all ${
+                            faqForm.id === item.id
+                              ? 'border-gold-500 bg-gold-50/60'
+                              : 'border-stone-200 hover:border-stone-300'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleEditFaq(item)}
+                              className="text-left flex-1 min-w-0 cursor-pointer"
+                            >
+                              <div className="text-xs font-semibold text-stone-900 line-clamp-2">
+                                {item.question}
+                              </div>
+                              <div className="text-[11px] text-stone-500 line-clamp-1 mt-0.5">
+                                {item.answer}
+                              </div>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleFaqActive(item)}
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0 cursor-pointer ${
+                                item.isActive
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : 'bg-stone-200 text-stone-600'
+                              }`}
+                            >
+                              {item.isActive ? 'Active' : 'Hidden'}
+                            </button>
+                          </div>
+                          <div className="mt-2 flex items-center justify-between text-[11px] text-stone-500">
+                            <span className="font-mono">
+                              {item.pageKey} • #{item.sortOrder}
+                            </span>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleEditFaq(item)}
+                                className="text-stone-700 hover:text-gold-700 font-medium cursor-pointer"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteFaq(item.id)}
+                                className="text-rose-600 hover:underline cursor-pointer"
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    <PaginationBar
+                      compact
+                      page={faqsPaginated.page}
+                      totalPages={faqsPaginated.totalPages}
+                      totalItems={filteredFaqs.length}
+                      startIndex={faqsPaginated.startIndex}
+                      endIndex={faqsPaginated.endIndex}
+                      onPageChange={setFaqsListPage}
+                    />
+                  </>
+                )}
+              </div>
+
+              <form
+                onSubmit={handleSaveFaq}
+                className="lg:col-span-7 bg-white border border-stone-200 rounded-2xl p-5 sm:p-6 space-y-4 h-fit"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
+                  <div>
+                    <span className="text-[10px] uppercase tracking-widest text-gold-700 font-bold">
+                      Dynamic Website FAQs + FAQPage Schema
+                    </span>
+                    <h2 className="font-serif text-2xl text-stone-900">
+                      {faqForm.id ? `Edit FAQ #${faqForm.id}` : 'Add New FAQ'}
+                    </h2>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={faqForm.pageKey || '/'}
+                      target="_blank"
+                      className="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-medium hover:bg-stone-50"
+                    >
+                      View Page ↗
+                    </Link>
+                    {faqForm.id !== null && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteFaq(faqForm.id!)}
+                        className="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-700 text-xs font-semibold hover:bg-rose-50 cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-bold uppercase text-stone-700 mb-1">
+                      Target Page *
+                    </label>
+                    <select
+                      value={faqForm.pageKey}
+                      onChange={(e) =>
+                        setFaqForm({ ...faqForm, pageKey: e.target.value })
+                      }
+                      className="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm bg-stone-50"
+                    >
+                      {FAQ_PAGE_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-stone-700 mb-1">
+                      Sort Order
+                    </label>
+                    <input
+                      type="number"
+                      value={faqForm.sortOrder}
+                      onChange={(e) =>
+                        setFaqForm({
+                          ...faqForm,
+                          sortOrder: Number(e.target.value || 0),
+                        })
+                      }
+                      className="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-stone-700 mb-1">
+                    Question *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={faqForm.question}
+                    onChange={(e) =>
+                      setFaqForm({ ...faqForm, question: e.target.value })
+                    }
+                    placeholder="e.g. What is the check-in and check-out time?"
+                    className="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase text-stone-700 mb-1">
+                    Answer *
+                  </label>
+                  <textarea
+                    rows={4}
+                    required
+                    value={faqForm.answer}
+                    onChange={(e) =>
+                      setFaqForm({ ...faqForm, answer: e.target.value })
+                    }
+                    placeholder="Write clear answer for guests and FAQPage rich snippet..."
+                    className="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm"
+                  />
+                </div>
+
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={faqForm.isActive}
+                    onChange={(e) =>
+                      setFaqForm({ ...faqForm, isActive: e.target.checked })
+                    }
+                  />
+                  <span>Visible on website and included in &lt;head&gt; FAQPage JSON-LD</span>
+                </label>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  {faqForm.id !== null && (
+                    <button
+                      type="button"
+                      onClick={() => setFaqForm(EMPTY_FAQ_FORM)}
+                      className="px-4 py-2.5 rounded-xl border border-stone-300 text-xs font-semibold hover:bg-stone-50 cursor-pointer"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={faqSaving}
+                    className="px-6 py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-white text-xs font-bold uppercase tracking-wider shadow-md cursor-pointer disabled:opacity-60"
+                  >
+                    {faqSaving ? 'Saving FAQ...' : faqForm.id ? 'Update FAQ' : 'Add FAQ'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
           {/* 4. DYNAMIC PAGE SEO */}
           {activeSection === 'seo' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -2572,43 +3048,82 @@ export function AdminDashboard() {
                     + New SEO Page
                   </button>
                 </div>
+                <input
+                  type="search"
+                  value={seoSearch}
+                  onChange={(e) => {
+                    setSeoSearch(e.target.value);
+                    setSeoRoutesPage(1);
+                  }}
+                  placeholder="Search route or title..."
+                  className="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs"
+                />
                 <div className="space-y-1.5">
                   {seoRoutesPaginated.slice.map((p) => (
-                    <button
+                    <div
                       key={p.routeKey}
-                      type="button"
-                      onClick={() => loadSeoSelection(p)}
-                      className={`w-full text-left px-3 py-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                      className={`px-3 py-2.5 rounded-xl border text-xs transition-all ${
                         !isCreatingSeo && selectedRoute === p.routeKey
                           ? 'border-gold-500 bg-gold-50/70 font-semibold text-stone-900'
                           : 'border-stone-200 hover:border-stone-300 text-stone-700'
                       }`}
                     >
-                      <span className="truncate">
-                        <span className="block font-semibold">
-                          {BUILTIN_PAGE_LABELS[p.routeKey] || p.routeKey}
-                        </span>
-                        <span className="font-mono text-[11px] text-stone-400">
-                          {p.routeKey}
-                        </span>
-                      </span>
-                      {p.hasOverride ? (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
-                          {p.isBuiltIn ? 'Custom' : 'Added'}
-                        </span>
-                      ) : (
-                        <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 text-[10px] shrink-0">
-                          Default
-                        </span>
-                      )}
-                    </button>
+                      <div className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => loadSeoSelection(p)}
+                          className="text-left flex-1 min-w-0 cursor-pointer"
+                        >
+                          <span className="block font-semibold truncate">
+                            {BUILTIN_PAGE_LABELS[p.routeKey] || p.routeKey}
+                          </span>
+                          <span className="block font-mono text-[11px] text-stone-400 truncate">
+                            {p.routeKey}
+                          </span>
+                        </button>
+                        {p.hasOverride ? (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">
+                            {p.isBuiltIn ? 'MySQL' : 'Added'}
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-500 text-[10px] shrink-0">
+                            Seed
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-1.5 flex items-center justify-end gap-2 text-[11px]">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewSeo(p)}
+                          className="text-stone-600 hover:text-gold-700 font-medium cursor-pointer"
+                        >
+                          Read
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => loadSeoSelection(p)}
+                          className="text-stone-700 hover:text-gold-700 font-medium cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        {(p.hasOverride || !p.isBuiltIn) && (
+                          <button
+                            type="button"
+                            onClick={() => handleResetSeo(p.routeKey)}
+                            className="text-rose-600 hover:underline font-medium cursor-pointer"
+                          >
+                            {p.isBuiltIn ? 'Reset' : 'Delete'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   ))}
                 </div>
                 <PaginationBar
                   compact
                   page={seoRoutesPaginated.page}
                   totalPages={seoRoutesPaginated.totalPages}
-                  totalItems={seoPages.length}
+                  totalItems={filteredSeoPages.length}
                   startIndex={seoRoutesPaginated.startIndex}
                   endIndex={seoRoutesPaginated.endIndex}
                   onPageChange={setSeoRoutesPage}
@@ -2654,7 +3169,7 @@ export function AdminDashboard() {
                         </Link>
                         <button
                           type="button"
-                          onClick={handleResetSeo}
+                          onClick={() => handleResetSeo()}
                           className="px-3 py-1.5 rounded-lg border border-rose-300 text-rose-700 text-xs font-medium hover:bg-rose-50 cursor-pointer"
                         >
                           {seoPages.find((p) => p.routeKey === seoForm.routeKey)?.isBuiltIn
@@ -3713,8 +4228,19 @@ export function AdminDashboard() {
               <p className="text-sm text-stone-600 italic">{previewBlog.excerpt}</p>
             )}
 
-            <div className="text-sm text-stone-800 whitespace-pre-wrap leading-relaxed border-t border-stone-100 pt-3">
-              {previewBlog.content}
+            <div className="max-h-[55vh] overflow-y-auto border-t border-stone-100 pt-3 pr-1">
+              {/<(p|h[1-6]|ul|ol|div|blockquote|table|section|strong|em)\b/i.test(
+                previewBlog.content
+              ) ? (
+                <div
+                  className="space-y-3 text-sm text-stone-800 leading-relaxed [&_h2]:font-serif [&_h2]:text-xl [&_h2]:text-stone-900 [&_h3]:font-serif [&_h3]:text-lg [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_a]:text-gold-600 [&_a]:underline [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-stone-200 [&_td]:p-2 [&_th]:border [&_th]:border-stone-200 [&_th]:p-2"
+                  dangerouslySetInnerHTML={{ __html: previewBlog.content }}
+                />
+              ) : (
+                <div className="text-sm text-stone-800 whitespace-pre-wrap leading-relaxed">
+                  {previewBlog.content}
+                </div>
+              )}
             </div>
 
             <div className="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -3738,6 +4264,107 @@ export function AdminDashboard() {
                   Close
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* SEO Read / Preview Modal */}
+      {previewSeo && (
+        <div
+          onClick={() => setPreviewSeo(null)}
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto"
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-stone-100 pb-3">
+              <div className="min-w-0">
+                <span className="text-[11px] uppercase tracking-widest text-gold-700 font-bold">
+                  {previewSeo.isBuiltIn ? 'Built-in Route' : 'Custom SEO Route'} •{' '}
+                  {previewSeo.hasOverride ? 'MySQL Saved' : 'Default Seed'}
+                </span>
+                <h2 className="font-serif text-2xl text-stone-900 font-mono truncate mt-0.5">
+                  {previewSeo.routeKey}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewSeo(null)}
+                className="w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center shrink-0 cursor-pointer"
+                aria-label="Close SEO Preview"
+              >
+                <i className="fa-solid fa-xmark" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="p-3.5 rounded-xl bg-[#faf8f5] border border-stone-200 space-y-1">
+                <div className="text-[11px] text-emerald-700 font-mono truncate">
+                  {previewSeo.canonicalUrl}
+                </div>
+                <div className="text-base text-blue-800 font-medium">
+                  {previewSeo.title || '—'}
+                </div>
+                <div className="text-stone-600">{previewSeo.description || '—'}</div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3 rounded-xl border border-stone-200">
+                  <div className="font-bold text-stone-500 uppercase text-[10px]">Robots</div>
+                  <div className="font-mono text-stone-800 mt-0.5">{previewSeo.robots}</div>
+                </div>
+                <div className="p-3 rounded-xl border border-stone-200">
+                  <div className="font-bold text-stone-500 uppercase text-[10px]">Keywords</div>
+                  <div className="text-stone-800 mt-0.5 break-words">
+                    {previewSeo.keywords || '—'}
+                  </div>
+                </div>
+              </div>
+              <div className="p-3 rounded-xl border border-stone-200 space-y-1">
+                <div className="font-bold text-stone-500 uppercase text-[10px]">
+                  Open Graph &amp; Twitter
+                </div>
+                <div>
+                  <strong>OG Title:</strong> {previewSeo.ogTitle || '—'}
+                </div>
+                <div>
+                  <strong>OG Desc:</strong> {previewSeo.ogDescription || '—'}
+                </div>
+                <div>
+                  <strong>OG Image:</strong>{' '}
+                  <span className="font-mono">{previewSeo.ogImage || '—'}</span>
+                </div>
+              </div>
+              <div>
+                <div className="font-bold text-stone-500 uppercase text-[10px] mb-1">
+                  &lt;head&gt; JSON-LD Schemas
+                </div>
+                <pre className="bg-stone-900 text-emerald-300 rounded-xl p-3 text-[11px] overflow-x-auto max-h-48">
+                  {previewSeo.jsonLd?.length
+                    ? JSON.stringify(previewSeo.jsonLd, null, 2)
+                    : '// No JSON-LD attached'}
+                </pre>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-end gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  loadSeoSelection(previewSeo);
+                  setPreviewSeo(null);
+                }}
+                className="px-4 py-2 rounded-xl bg-gold-500 text-stone-950 font-bold cursor-pointer"
+              >
+                Edit SEO
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewSeo(null)}
+                className="px-4 py-2 rounded-xl bg-stone-100 text-stone-700 font-semibold cursor-pointer"
+              >
+                Close
+              </button>
             </div>
           </div>
         </div>

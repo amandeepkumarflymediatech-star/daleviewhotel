@@ -3,8 +3,10 @@
 import React from 'react';
 import { useSite } from '@/components/SiteContext';
 import { TurnstileWidget } from '@/components/TurnstileWidget';
+import { DynamicFaqSection } from '@/components/DynamicFaqSection';
+import type { FaqItem } from '@/lib/faqs';
 
-export function DestinationWeddingPageView() {
+export function DestinationWeddingPageView({ faqs = [] }: { faqs?: FaqItem[] }) {
   const {
     openBookingModal,
     openVideoModal,
@@ -538,71 +540,16 @@ export function DestinationWeddingPageView() {
 </section>
 
 
-<section className="py-20 bg-[#f8f6f0] border-t border-stone-200/80">
-    <div className="max-w-4xl mx-auto px-6">
-        
-        <div className="text-center mb-14" data-aos="fade-up">
-            <span className="text-[#8f6838] font-sans text-xs uppercase tracking-[0.25em] font-bold flex items-center justify-center gap-2 mb-2">
-                Answers to Your Questions </span>
-            <h2 className="font-serif text-3xl sm:text-4xl text-stone-900 font-normal uppercase">
-                Destination Wedding FAQs
-            </h2>
-            <div className="w-16 h-0.5 bg-gold-500 mx-auto mt-4 mb-4"></div>
-            <p className="text-stone-600 text-xs sm:text-sm">Everything you need to know about planning your dream mountain wedding at Hotel Dale View.</p>
-        </div>
-
-        <div className="space-y-4" data-aos="fade-up">
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50" open>
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>How many guests can stay at Hotel Dale View for a destination wedding?</span>
-                    <span className="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Our hotel offers 32 spacious 330 sq. ft. suites. With comfortable triple-sharing options, we comfortably accommodate up to 96 residential wedding guests under one roof.
-                </div>
-            </details>
-
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Can we book the entire hotel exclusively for our wedding party?</span>
-                    <span className="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Yes, we provide full resort buyout options so that you and your guests enjoy 100% private access to all suites, lawns, restaurant, and outdoor terraces without outside disturbance.
-                </div>
-            </details>
-
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Do you provide pure vegetarian and Jain catering for weddings?</span>
-                    <span className="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Yes, our in-house master chefs have extensive experience curating specialized Jain food (no onion, no garlic), authentic Himachali Dham, North Indian, and multi-cuisine gala buffets.
-                </div>
-            </details>
-
-            <details className="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50">
-                <summary className="flex items-center justify-between cursor-pointer list-none text-stone-900 font-serif text-lg sm:text-xl font-normal select-none">
-                    <span>Is bus parking and driver lodging available at the venue?</span>
-                    <span className="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4">
-                        <i className="fa-solid fa-chevron-down"></i>
-                    </span>
-                </summary>
-                <div className="mt-4 pt-4 border-t border-stone-200/70 text-stone-600 text-xs sm:text-sm leading-relaxed font-sans">
-                    Yes, we have dedicated secure on-site parking for large tourist buses and traveler coaches on Kanyal Road, as well as driver rest facilities.
-                </div>
-            </details>
-        </div>
-
-    </div>
-</section>
+<DynamicFaqSection
+  faqs={faqs}
+  eyebrow="Answers to Your Questions"
+  heading="Destination Wedding FAQs"
+  subtitle="Everything you need to know about planning your dream mountain wedding at Hotel Dale View."
+  sectionClassName="py-20 bg-[#f8f6f0] border-t border-stone-200/80"
+  cardClassName="group bg-white border border-stone-200/90 rounded-2xl p-5 sm:p-6 transition-all duration-300 open:shadow-md open:border-gold-500/50"
+  chevronWrapClassName="w-8 h-8 rounded-full bg-stone-50 border border-stone-200 flex items-center justify-center text-xs text-stone-600 group-open:rotate-180 group-open:bg-gold-500 group-open:text-white transition-transform shrink-0 ml-4"
+  openFirst
+/>
 
 
 <section className="py-16 bg-[#181d22] text-white relative overflow-hidden">

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getDynamicMetadata } from '@/lib/seo-db';
-import { DynamicJsonLd } from '@/components/DynamicJsonLd';
+import { listFaqsForPage } from '@/lib/faqs';
 import { DynamicPageAddons } from '@/components/DynamicPageAddons';
 import { HomePageView } from '@/components/pages/HomePageView';
 
@@ -10,11 +10,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return getDynamicMetadata('/');
 }
 
-export default function Page() {
+export default async function Page() {
+  const faqs = await listFaqsForPage('/');
   return (
     <>
-      <DynamicJsonLd routeKey="/" />
-      <HomePageView />
+      <HomePageView faqs={faqs} />
       <DynamicPageAddons routeKey="/" />
     </>
   );
